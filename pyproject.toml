@@ -16,14 +16,8 @@ dependencies = [
     "xmltodict>=0.14.2",
 ]
 
-[project.optional-dependencies]
-dashapp = [
-    "dash<3.0.0,>=2.18.2",
-]
-
 [dependency-groups]
 dev = [
-    "mypy>=1.15.0",
     "pandas-stubs>=2.2.3.250308",
     "pre-commit>=4.2.0",
     "pytest>=8.3.5",
