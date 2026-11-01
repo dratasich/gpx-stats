@@ -19,7 +19,8 @@ class Summary:
         if self.distanceMeters != 0 and self.timeSeconds != 0:
             self.speedMetersPerSecond = self.distanceMeters / self.timeSeconds
             distance_km = self.distanceMeters / 1000.0
-            min_per_km = int((self.timeSeconds / 60.0) / distance_km)
-            sec_remainder = round((self.timeSeconds / distance_km) - (min_per_km * 60))
+            # round seconds per km once, so that the seconds never reach 60
+            seconds_per_km = round(self.timeSeconds / distance_km)
+            min_per_km, sec_remainder = divmod(seconds_per_km, 60)
             self.pace = f"{min_per_km:02d}:{sec_remainder:02d}"
             self.activity = Activity.guess(self.id, self.speedMetersPerSecond)
