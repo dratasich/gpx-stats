@@ -1,7 +1,6 @@
 default_install_hook_types:
   - pre-commit
   - pre-push
-# Repos are manually mirrored from github on private repo, to be reachable behind proxy
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit.git
     rev: v0.17.3
