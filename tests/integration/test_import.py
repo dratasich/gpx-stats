@@ -1,8 +1,11 @@
 """Integration test."""
 
 import os
+import sqlite3
 import subprocess
+import sys
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
@@ -43,3 +46,22 @@ def test_extra_location_db(data_dir: str):
     # cleanup
     os.remove(f"{db_name}.db")
     os.remove(f"{db_name}_locations.db")
+
+
+def test_locations_in_same_db(data_dir: str, tmp_path):
+    """By default, locations are stored in the same db as the summary."""
+    db_path = tmp_path / "test.db"
+    script = Path(__file__).parents[2] / "stats_loader" / "importer.py"
+    gpx = Path(data_dir).resolve() / "RunnerUp_2025-02-03-08-31-00_Running.gpx"
+    subprocess.run(
+        f"{sys.executable} {script} --db {db_path} {gpx}",
+        shell=True,
+        check=False,
+        cwd=tmp_path,
+    )
+    with sqlite3.connect(db_path) as con:
+        tables = {
+            row[0]
+            for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+    assert "locations" in tables

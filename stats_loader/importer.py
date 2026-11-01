@@ -16,9 +16,12 @@ from stats_loader.stats_repository import StatsRepository
 # %% parse cli arguments
 argparser = argparse.ArgumentParser("Activity summary importer.")
 argparser.add_argument("path", type=str, help="path to input file")
-argparser.add_argument("--db", type=str, help="path to db", default="db/test.db")
+argparser.add_argument("--db", type=str, help="path to db", default="db/gpx.db")
 argparser.add_argument(
-    "--db-locations", type=str, help="path to db for locations", default="db/test.db"
+    "--db-locations",
+    type=str,
+    default=None,
+    help="path to db for locations (default: same as --db)",
 )
 args = argparser.parse_args()
 
@@ -31,8 +34,9 @@ logger = logging.getLogger(__name__)
 logger.info(f"Load '{args.path}'...")
 
 # %% database setup
-if args.db != args.db_locations:
-    repo = StatsRepository(args.db, args.db_locations)
+db_locations = args.db_locations or args.db
+if db_locations != args.db:
+    repo = StatsRepository(args.db, db_locations)
 else:
     repo = StatsRepository(args.db)
 
