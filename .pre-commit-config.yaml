@@ -17,6 +17,11 @@ repos:
     hooks:
       - id: uv-lock
         stages: [pre-commit]
+  - repo: https://github.com/astral-sh/ty-pre-commit
+    rev: v0.0.95
+    hooks:
+      - id: ty
+        args: [--isolated]
   - repo: local
     hooks:
       - id: pytest
