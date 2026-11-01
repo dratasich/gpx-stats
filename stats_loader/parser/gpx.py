@@ -4,12 +4,13 @@
 import logging
 import math
 import os
+
 import gpxpy
 import haversine
 import pandas as pd
 
-from .parser import Parser
 from .activity import Activity
+from .parser import Parser
 from .summary import Summary
 
 logger = logging.getLogger(__name__)

@@ -9,8 +9,8 @@ import sys
 from gpxpy.gpx import GPXXMLSyntaxException
 
 from stats_loader.parser.gpx import GPXParser
-from stats_loader.parser.tcx import TCXParser
 from stats_loader.parser.parser import Parser
+from stats_loader.parser.tcx import TCXParser
 from stats_loader.stats_repository import StatsRepository
 
 # %% parse cli arguments
@@ -26,8 +26,9 @@ args = argparser.parse_args()
 logging.basicConfig(
     level=logging.INFO, format="[%(asctime)s] [%(levelname)s] %(message)s"
 )
+logger = logging.getLogger(__name__)
 
-logging.info(f"Load '{args.path}'...")
+logger.info(f"Load '{args.path}'...")
 
 # %% database setup
 if args.db != args.db_locations:
@@ -46,11 +47,11 @@ def tcx_backup() -> Parser:
     elif args.path.endswith(".tcx"):
         path = args.path
     else:
-        logging.warning(f"{args.path}: Unknown file format/ending - skip.")
+        logger.warning(f"{args.path}: Unknown file format/ending - skip.")
 
     # check if file exists anyway
     if not os.path.exists(path):
-        logging.info("No TCX for backup.")
+        logger.info("No TCX for backup.")
         sys.exit(os.EX_DATAERR)
 
     # check if file exists in database
@@ -58,15 +59,15 @@ def tcx_backup() -> Parser:
         sys.exit(os.EX_DATAERR)
 
     # try with tcx
-    logging.info("Backup: try TCX")
-    logging.info(f"Load '{path}'...")
+    logger.info("Backup: try TCX")
+    logger.info(f"Load '{path}'...")
     parser = TCXParser()
     try:
         parser.parse(path)
     except FileNotFoundError as e:
-        logging.error(f"No TCX file found (backup for {args.path}). {e}")
+        logger.error(f"No TCX file found (backup for {args.path}). {e}")
     except (ValueError, GPXXMLSyntaxException) as e:
-        logging.warning(e)
+        logger.warning(e)
         sys.exit(os.EX_DATAERR)
 
     return parser
@@ -87,11 +88,11 @@ assert parser is not None
 try:
     parser.parse(args.path)
 except (ValueError, GPXXMLSyntaxException) as e:
-    logging.warning(e)
+    logger.warning(e)
     parser = tcx_backup()
 # %% check if data with same id exists in database
 if parser.id is None:
-    logging.error("No GPX/TCX id found (error while parsing?).")
+    logger.error("No GPX/TCX id found (error while parsing?).")
     sys.exit(os.EX_DATAERR)
 if repo.has_id(parser.id):
     sys.exit(os.EX_DATAERR)
@@ -99,19 +100,19 @@ if repo.has_id(parser.id):
 # %% read route/points and extract the summary / stats from it
 try:
     stats = parser.summary()
-    logging.debug(stats)
+    logger.debug(stats)
     # get and save locations (gpx only)
     repo.save_location(parser.locations())
 except ValueError as e:
-    logging.warning(e)
+    logger.warning(e)
     parser = tcx_backup()
     try:
         stats = parser.summary()
     except ValueError as e:
-        logging.warning(e)
+        logger.warning(e)
         sys.exit(os.EX_DATAERR)
 except NotImplementedError:
-    logging.debug("Probably a tcx without locations ;)")
+    logger.debug("Probably a tcx without locations ;)")
 
 # %% save summary to db
 repo.save_summary(stats)

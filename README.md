@@ -24,7 +24,7 @@ Add your gpx files to `data` (e.g., sync from your phone).
 Load gpx files, generate metadata and save to sqlite database:
 
 ```bash
-./import.py data/<file>.gpx
+./stats_loader/importer.py data/<file>.gpx
 ```
 
 If the file has no tracks (e.g., because its a manual entry)
@@ -49,6 +49,12 @@ podman compose up
 ```
 
 ## Development
+
+Run all pre-commit checks:
+
+```bash
+uv run pre-commit run --all-files
+```
 
 ### Testing
 

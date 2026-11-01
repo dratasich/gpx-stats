@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 
 # %% imports
-from datetime import datetime
 import logging
 import os
+from datetime import datetime
+
 import pandas as pd
 import xmltodict
 
-from .parser import Parser
 from .activity import Activity
+from .parser import Parser
 from .summary import Summary
 
 logger = logging.getLogger(__name__)

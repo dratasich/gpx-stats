@@ -1,9 +1,10 @@
 """Integration test."""
 
 import os
-import pytest
 import subprocess
-from datetime import datetime, UTC
+from datetime import UTC, datetime
+
+import pytest
 
 from stats_loader.stats_repository import StatsRepository
 
@@ -16,7 +17,7 @@ def data_dir():
 def test_load_script(data_dir: str):
     db_path = f"{int(datetime.now(UTC).timestamp())}_test.db"
     # load data to db
-    subprocess.run(f"./load.sh {data_dir} {db_path}", shell=True)
+    subprocess.run(f"./load.sh {data_dir} {db_path}", shell=True, check=False)
     assert os.path.exists(db_path)
     db = StatsRepository(db_path)
     assert db.has_file("RunnerUp_2025-02-03-08-31-00_Running.gpx")
@@ -31,10 +32,11 @@ def test_extra_location_db(data_dir: str):
     db_name = f"{int(datetime.now(UTC).timestamp())}"
     # load data to db
     subprocess.run(
-        "uv run python stats_loader/import.py"
+        "uv run python stats_loader/importer.py"
         + f" --db {db_name}.db --db-locations {db_name}_locations.db"
         + f" {data_dir}/RunnerUp_2025-02-03-08-31-00_Running.gpx",
         shell=True,
+        check=False,
     )
     assert os.path.exists(f"{db_name}.db")
     assert os.path.exists(f"{db_name}_locations.db")

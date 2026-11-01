@@ -1,6 +1,7 @@
+import pytest
+
 from stats_loader.parser.activity import Activity
 from stats_loader.parser.gpx import GPXParser
-import pytest
 
 
 @pytest.fixture

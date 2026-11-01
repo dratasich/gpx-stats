@@ -1,7 +1,8 @@
 import pandas as pd
-from stats_loader.parser.gpx import GPXParser
-from gpxpy.gpx import GPXXMLSyntaxException
 import pytest
+from gpxpy.gpx import GPXXMLSyntaxException
+
+from stats_loader.parser.gpx import GPXParser
 
 
 @pytest.fixture

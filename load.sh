@@ -5,5 +5,5 @@ DB=$2
 
 for f in $DIR/*.gpx
 do
-    uv run python stats_loader/import.py "$f" --db $DB
+    uv run python stats_loader/importer.py "$f" --db $DB
 done
