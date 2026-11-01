@@ -9,10 +9,13 @@
 # IDE
 .vscode
 
+# Agents
+.pi/
+
 # data dirs
 db
 *.db
-data
+data*
 !tests/data
 
 # env
@@ -25,3 +28,4 @@ __pycache__
 .mypy_cache
 .pytest_cache
 .pdm-build
+.coverage
