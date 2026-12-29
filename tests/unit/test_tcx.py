@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import pytest
 
 from stats_loader.parser.activity import Activity
@@ -45,3 +47,15 @@ def test_summary(data_dir: str):
     assert s.activity == Activity.CYCLING
     assert s.timeSeconds == 1620
     assert s.distanceMeters == 7200.0
+
+
+def test_summary_multiple_laps(data_dir: str):
+    parser = TCXParser()
+    parser.parse(f"{data_dir}/Running_multiple_laps.tcx")
+
+    summary = parser.summary()
+
+    assert summary.date == datetime(2026, 1, 1, 10)
+    assert summary.timeSeconds == 611
+    assert summary.distanceMeters == 1950.5
+    assert summary.speedMetersPerSecond == pytest.approx(1950.5 / 611)
