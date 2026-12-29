@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+  <Activities>
+    <Activity Sport="Running">
+      <Id>2026-01-01T10:00:00Z</Id>
+      <Lap StartTime="2026-01-01T10:00:00.000Z">
+        <TotalTimeSeconds>300.4</TotalTimeSeconds>
+        <DistanceMeters>1000</DistanceMeters>
+        <Calories>70</Calories>
+        <Intensity>Active</Intensity>
+        <TriggerMethod>Distance</TriggerMethod>
+      </Lap>
+      <Lap StartTime="2026-01-01T10:06:00.000Z">
+        <TotalTimeSeconds>310.4</TotalTimeSeconds>
+        <DistanceMeters>950.5</DistanceMeters>
+        <Calories>75</Calories>
+        <Intensity>Active</Intensity>
+        <TriggerMethod>Distance</TriggerMethod>
+      </Lap>
+    </Activity>
+  </Activities>
+</TrainingCenterDatabase>

@@ -2,8 +2,9 @@
 
 # %% imports
 import logging
+import math
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pandas as pd
 import xmltodict
@@ -34,7 +35,7 @@ class TCXParser(Parser):
         """Parse tcx file."""
         with open(filename, "r") as f:
             data = f.read()
-        self._tcx = xmltodict.parse(data)
+        self._tcx = xmltodict.parse(data, force_list=("Lap",))
         try:
             self._id = self._tcx["TrainingCenterDatabase"]["Activities"]["Activity"][
                 "Id"
@@ -49,18 +50,22 @@ class TCXParser(Parser):
         assert self._id is not None, "Something already went wrong at parsing."
 
         try:
-            lap = self._tcx["TrainingCenterDatabase"]["Activities"]["Activity"]["Lap"]
-            start_time = lap["@StartTime"]
-            durationSeconds = lap["TotalTimeSeconds"]
-            distanceMeters = lap["DistanceMeters"]
+            laps = self._tcx["TrainingCenterDatabase"]["Activities"]["Activity"]["Lap"]
+            start_time = datetime.fromisoformat(laps[0]["@StartTime"])
+            duration = math.fsum(float(lap["TotalTimeSeconds"]) for lap in laps)
+            distance = math.fsum(float(lap["DistanceMeters"]) for lap in laps)
         except KeyError:
             raise ValueError("No activity/lap data found.")
 
+        # Keep the existing naive UTC dates for the summary table.
+        if start_time.tzinfo is not None:
+            start_time = start_time.astimezone(UTC).replace(tzinfo=None)
+
         stats = Summary(
             id=self._id,
-            date=datetime.strptime(start_time, "%Y-%m-%dT%H:%M:%SZ"),
-            timeSeconds=int(durationSeconds),
-            distanceMeters=float(distanceMeters),
+            date=start_time,
+            timeSeconds=round(duration),
+            distanceMeters=distance,
         )
 
         stats.fill_defaults()
